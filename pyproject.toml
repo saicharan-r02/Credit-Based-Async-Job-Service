@@ -1,0 +1,18 @@
+[project]
+name="credit-based-async-job-service"
+version="0.1.0"
+description="Credit-based async job service built with Django and Django REST Framework."
+readme="README.md"
+requires-python=">=3.11"
+dependencies=[
+    "Django>=4.2,<6.0",
+    "djangorestframework>=3.14,<4.0",
+    "django-filter>=23.5,<26.0",
+    "django-model-utils>=4.3,<6.0",
+    "django-lifecycle>=1.0,<2.0",
+    "celery>=5.3,<6.0",
+    "redis>=4.5,<7.0",
+    "lazy-object-proxy>=1.9,<2.0",
+    "psycopg2-binary>=2.9,<3.0",
+    "packaging>=23"
+]
