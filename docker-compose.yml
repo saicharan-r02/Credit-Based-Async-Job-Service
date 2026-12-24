@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: job_service
+      POSTGRES_USER: job_service
+      POSTGRES_PASSWORD: job_service
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U job_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py seed_tenants && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_DB: job_service
+      POSTGRES_USER: job_service
+      POSTGRES_PASSWORD: job_service
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/1
+      JOB_EXECUTION_BACKEND: celery
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery:
+    build: .
+    command: celery -A job_service.celery worker -l INFO -Q celery_job_service -Ofair
+    environment:
+      POSTGRES_DB: job_service
+      POSTGRES_USER: job_service
+      POSTGRES_PASSWORD: job_service
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      CELERY_BROKER_URL: redis://redis:6379/1
+      JOB_EXECUTION_BACKEND: celery
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: .
+    command: celery -A job_service.celery beat -l INFO
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+    depends_on:
+      redis:
+        condition: service_healthy
