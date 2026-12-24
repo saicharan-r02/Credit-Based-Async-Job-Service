@@ -1,17 +1,15 @@
 from django.contrib import admin
 
-
 def foreign_field(field_name):
     def accessor(obj):
-        val = obj
+        val=obj
         for part in field_name.split("__"):
-            val = getattr(val, part) if val else None
+            val=getattr(val, part) if val else None
         return val
 
     accessor.__name__ = field_name
     accessor.short_description = field_name.replace("__", " ")
     return accessor
-
 
 def many_to_many_field(field_name):
     def accessor(obj):

@@ -1,3 +1,9 @@
 .venv/
 __pycache__/
 *.pyc
+db.sqlite3*
+test_db.sqlite3*
+job_service/local_settings.py
+.env
+celerybeat-schedule*
+dump.rdb

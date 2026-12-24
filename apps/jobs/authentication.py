@@ -3,8 +3,6 @@ from rest_framework.exceptions import AuthenticationFailed
 from apps.jobs.models import Tenant
 
 class TenantPrincipal:
-    """Lightweight authenticated principal bound to a Tenant API key."""
-
     def __init__(self,tenant: Tenant):
         self.tenant=tenant
         self.id=tenant.id
@@ -17,8 +15,6 @@ class TenantPrincipal:
         return f"TenantPrincipal({self.tenant.name})"
 
 class TenantAPIKeyAuthentication(BaseAuthentication):
-    """Authenticates requests using the X-API-Key header."""
-
     header_name="HTTP_X_API_KEY"
 
     def authenticate_header(self, request):

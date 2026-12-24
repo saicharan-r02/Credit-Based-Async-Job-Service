@@ -1,12 +1,9 @@
 import copy
-
 from django.db.models import QuerySet
 from django.db.models.base import ModelBase
 from django_lifecycle import LifecycleModelMixin
 from model_utils.models import TimeStampedModel
-
-from job_service.helpers import cached_property, diff_checker
-
+from job_service.helpers import cached_property,diff_checker
 
 class BaseModelMeta(ModelBase):
     @property
@@ -46,8 +43,6 @@ class CustomQuerySet(QuerySet):
 
 
 class BaseModel(LifecycleModelMixin, TimeStampedModel, metaclass=BaseModelMeta):
-    """Abstract base model with lifecycle hooks and timestamps."""
-
     objects = CustomQuerySet.as_manager()
 
     class Meta:
@@ -56,12 +51,12 @@ class BaseModel(LifecycleModelMixin, TimeStampedModel, metaclass=BaseModelMeta):
     def __str__(self):
         return f"{self.__class__.entity_type} - {self.pk}"
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._context_params = {}
+    def __init__(self, *args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self._context_params={}
 
-    def set_context_param(self, key, value):
-        self._context_params[key] = value
+    def set_context_param(self,key,value):
+        self._context_params[key]=value
 
     def get_context_param(self, key, default=None):
         return self._context_params.get(key, default)
@@ -84,7 +79,6 @@ class BaseModel(LifecycleModelMixin, TimeStampedModel, metaclass=BaseModelMeta):
         return self.pk and self.__class__.objects.filter(pk=self.pk).first()
 
     def clone(self):
-        """Clones the object retaining pk while copying mutable dict/list attrs."""
         new_obj = copy.copy(self)
         for key, item in self.__dict__.items():
             if not key.startswith("_") and type(item) in {list, dict}:

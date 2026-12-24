@@ -1,5 +1,3 @@
-"""Django settings for job_service project."""
-
 import os
 from contextlib import suppress
 from pathlib import Path
@@ -109,7 +107,6 @@ STATIC_URL = "/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 APPEND_SLASH = True
 
-# Redis / Celery settings
 REDIS_HOST_NAME = os.environ.get("REDIS_HOST", "127.0.0.1")
 REDIS_PORT = int(os.environ.get("REDIS_PORT", "6379"))
 REDIS_DB_NUMBER = int(os.environ.get("REDIS_DB", "1"))
@@ -135,7 +132,6 @@ CELERY_SETTINGS = {
     },
 }
 
-# Job service configuration
 JOB_CREDIT_COST = 1
 JOB_EXECUTION_BACKEND = os.environ.get("JOB_EXECUTION_BACKEND", "thread")  # "thread" or "celery"
 JOB_WORKER_MAX_WORKERS = int(os.environ.get("JOB_WORKER_MAX_WORKERS", "4"))
@@ -181,4 +177,4 @@ LOGGING = {
 }
 
 with suppress(ImportError):
-    from job_service.local_settings import *  # noqa: F401, F403
+    from job_service.local_settings import *  # pyright: ignore[reportMissingImports]  # noqa: F401, F403

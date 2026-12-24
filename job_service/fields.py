@@ -12,54 +12,49 @@ def string_input_validator(value):
     if value is not None and hash(strip_tags(value)) != hash(value):
         raise ValidationError(_("HTML is not allowed in input"))
 
-
 @deconstructible
 class MinMaxValidator:
-    def __init__(self, min_, max_):
-        self.min = min_
-        self.max = max_
+    def __init__(self,min_,max_):
+        self.min=min_
+        self.max=max_
 
-    def __call__(self, value):
-        if not (self.min <= value <= self.max):
+    def __call__(self,value):
+        if not (self.min<=value<=self.max):
             raise ValidationError(
                 _(f"Value must be between {self.min} and {self.max}."),
             )
 
-    def __eq__(self, value):
+    def __eq__(self,value):
         return (
-            isinstance(value, MinMaxValidator)
-            and value.min == self.min
-            and value.max == self.max
+            isinstance(value,MinMaxValidator)
+            and value.min==self.min
+            and value.max==self.max
         )
 
-
 class SanitizationMixin:
-    extra_validators = [ProhibitNullCharactersValidator(), string_input_validator]
+    extra_validators=[ProhibitNullCharactersValidator(),string_input_validator]
 
-    def __init__(self, *args, **kwargs):
-        validators = list(kwargs.pop("validators", ()))
-        validators = [
+    def __init__(self,*args,**kwargs):
+        validators=list(kwargs.pop("validators", ()))
+        validators=[
             each for each in self.extra_validators if each not in validators
         ] + validators
-        super().__init__(*args, validators=validators, **kwargs)
+        super().__init__(*args,validators=validators,**kwargs)
 
+class SanitisedCharField(SanitizationMixin,models.CharField):
+    def __init__(self,*args,**kwargs):
+        kwargs.setdefault("max_length",128)
+        super().__init__(*args,**kwargs)
 
-class SanitisedCharField(SanitizationMixin, models.CharField):
-    def __init__(self, *args, **kwargs):
-        kwargs.setdefault("max_length", 128)
-        super().__init__(*args, **kwargs)
-
-
-class SanitisedTextField(SanitizationMixin, models.TextField):
+class SanitisedTextField(SanitizationMixin,models.TextField):
     pass
 
-
 def _lookups_for_transform(transform):
-    lookups = []
-    for expr, lookup in transform.get_lookups().items():
-        if issubclass(lookup, Transform):
-            sub_transform = lookup(transform)
-            lookups += [
+    lookups=[]
+    for expr,lookup in transform.get_lookups().items():
+        if issubclass(lookup,Transform):
+            sub_transform=lookup(transform)
+            lookups+=[
                 LOOKUP_SEP.join([expr, sub_expr])
                 for sub_expr in _lookups_for_transform(sub_transform)
             ]
@@ -67,20 +62,18 @@ def _lookups_for_transform(transform):
             lookups.append(expr)
     return lookups
 
-
 def lookups_for_field(model_field):
-    """Generate a list of all possible lookup expressions for a model field."""
-    lookups = []
+    lookups=[]
     try:
-        tmp_lookups = model_field.get_lookups().items()
+        tmp_lookups=model_field.get_lookups().items()
     except AttributeError:
-        tmp_lookups = model_field.field.get_lookups().items()
+        tmp_lookups=model_field.field.get_lookups().items()
 
     for expr, lookup in tmp_lookups:
-        if issubclass(lookup, Transform):
-            transform = lookup(Expression(model_field))
-            lookups += [
-                LOOKUP_SEP.join([expr, sub_expr])
+        if issubclass(lookup,Transform):
+            transform=lookup(Expression(model_field))
+            lookups+=[
+                LOOKUP_SEP.join([expr,sub_expr])
                 for sub_expr in _lookups_for_transform(transform)
             ]
         else:
