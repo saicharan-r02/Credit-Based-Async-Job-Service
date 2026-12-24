@@ -2,18 +2,6 @@ from rest_framework import serializers
 from apps.jobs import models
 from job_service.serializer import BaseSerializer
 
-class TenantSerializer(BaseSerializer):
-    class Meta:
-        model = models.Tenant
-        fields = (
-            "id",
-            "name",
-            "credits",
-            "created",
-            "modified"
-        )
-        read_only_fields=fields
-
 class JobCreateSerializer(serializers.Serializer):
     payload = serializers.JSONField(required=True, allow_null=False)
 

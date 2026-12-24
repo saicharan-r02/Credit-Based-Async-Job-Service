@@ -2,9 +2,6 @@ from rest_framework import status
 from rest_framework.exceptions import APIException
 from job_service.exceptions import ServiceBaseException
 
-class MissingIdempotencyKeyError(ServiceBaseException):
-    message="Idempotency-Key header is required."
-
 class InsufficientCreditsError(ServiceBaseException):
     message="Insufficient credits to submit a job."
 

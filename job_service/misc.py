@@ -52,13 +52,3 @@ def custom_exception_handler(exc, context):
         )
 
     return exception_handler(exc,context)
-
-class AllowCorsMiddleware(MiddlewareMixin):
-    def process_response(self, request, response):
-        response["Access-Control-Allow-Origin"] = "*"
-        response["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, PATCH, OPTIONS"
-        response["Access-Control-Allow-Credentials"] = "true"
-        response["Access-Control-Allow-Headers"] = (
-            "Origin,Content-Type,Accept,Authorization,X-CSRFToken,X-API-Key,Idempotency-Key"
-        )
-        return response

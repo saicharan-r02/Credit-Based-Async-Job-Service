@@ -62,13 +62,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/jobs/$($job.id)/" -Headers @{"
 
 ## PostgreSQL, Redis and Celery
 
-With Docker:
-
-```bash
-docker compose up --build
-```
-
-Without Docker, start PostgreSQL (database, user and password `job_service`) and Redis. Set these in each terminal:
+Start PostgreSQL (database, user and password `job_service`) and Redis. Set these in each terminal:
 
 ```powershell
 $env:POSTGRES_DB = "job_service"

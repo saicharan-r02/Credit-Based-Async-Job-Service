@@ -36,7 +36,6 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "job_service.misc.AllowCorsMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -63,7 +62,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "job_service.wsgi.application"
 
 # Database: defaults to SQLite (WAL + busy timeout) for zero-setup local dev.
-# Set POSTGRES_DB (or override in job_service/local_settings.py) for PostgreSQL.
+# Set POSTGRES_DB for PostgreSQL.
 if os.environ.get("POSTGRES_DB"):
     DATABASES = {
         "default": {
