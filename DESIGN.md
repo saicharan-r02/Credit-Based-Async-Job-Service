@@ -1,7 +1,7 @@
 # Design Notes
 
 ## 1. Concurrency (Preventing Negative Credits)
-Every `POST /api/jobs/` runs inside `transaction.atomic()` with three guards in `apps/jobs/helpers.py`:
+Every new `POST /api/jobs/` runs inside `transaction.atomic()` with three guards in `apps/jobs/helpers.py`:
 1. `Tenant.objects.select_for_update().get(pk=tenant.id)` locks the tenant row so concurrent requests wait in line.
 2. `Tenant.objects.filter(pk=tenant.id, credits__gte=1).update(credits=F("credits") - 1)` checks and deducts atomically; 0 updated rows returns `402 Payment Required`.
 3. A `CHECK (credits >= 0)` constraint (`tenant_credits_non_negative`) blocks negative balances at the database level.
