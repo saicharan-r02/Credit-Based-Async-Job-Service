@@ -60,6 +60,50 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/jobs/$($job.id)/" -Headers @{"
 | 401 | Missing or wrong API key |
 | 404 | Job not found, or owned by another tenant |
 
+## How it works, end to end
+
+### 1. Tenants are seeded with credits
+
+![Seeded tenants](docs/screenshots/tenants.png)
+
+### 2. A job is submitted and processed
+
+```text
+POST /api/jobs/       -> 201  status=PENDING
+GET  /api/jobs/{id}/  -> 200  status=COMPLETED  attempts=1
+```
+
+### 3. Retries are safe and tenants are isolated
+
+```text
+Same key, same payload      -> 200  same job
+Same key, different payload -> 409
+Wrong API key               -> 401
+Another tenant's job        -> 404
+```
+
+### 4. Five requests, one credit
+
+```text
+HTTP status codes: [201, 402, 402, 402, 402]
+Credits left: 0
+```
+
+### 5. A failed job is refunded
+
+![Completed and refunded failed job](docs/screenshots/jobs.png)
+
+### 6. Credits cannot be negative
+
+![Admin rejecting -1 credits](docs/screenshots/negative-credits.png)
+
+### 7. Tests
+
+```text
+Ran 13 tests
+OK
+```
+
 ## PostgreSQL, Redis and Celery
 
 Start PostgreSQL (database, user and password `job_service`) and Redis. Set these in each terminal:
